@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leandro Lima Rocha | Agile Master & Product Owner</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #020818;
+    --bg-card: #050d1f;
+    --bg-glass: rgba(5, 20, 50, 0.6);
+    --accent-cyan: #00f5ff;
+    --accent-blue: #0066ff;
+    --accent-violet: #7c3aed;
+    --accent-gold: #f59e0b;
+    --text-primary: #e2f4ff;
+    --text-secondary: #7ab3d4;
+    --text-dim: #3a6080;
+    --border-glow: rgba(0, 245, 255, 0.2);
+    --glow-cyan: 0 0 20px rgba(0,245,255,0.4), 0 0 60px rgba(0,245,255,0.1);
+    --glow-blue: 0 0 20px rgba(0,102,255,0.4);
+    --glow-gold: 0 0 20px rgba(245,158,11,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+    box-shadow: var(--glow-cyan);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* Starfield canvas */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Grid overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(2, 8, 24, 0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-glow);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    letter-spacing: 3px;
+    text-shadow: var(--glow-cyan);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent-cyan);
+    transition: width 0.3s;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .nav-links a:hover { color: var(--accent-cyan); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 60px 80px;
+    gap: 80px;
+    overflow: hidden;
+  }
+
+  .hero-content { flex: 1; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border: 1px solid rgba(0,245,255,0.3);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    animation: fadeSlideDown 0.8s ease forwards;
+    opacity: 0;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text-primary);
+    animation: fadeSlideDown 0.8s 0.2s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-name span {
+    display: block;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,245,255,0.3));
+  }
+
+  .hero-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin: 16px 0 30px;
+    animation: fadeSlideDown 0.8s 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    max-width: 540px;
+    animation: fadeSlideDown 0.8s 0.6s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 50px;
+    animation: fadeSlideDown 0.8s 0.8s ease forwards;
+    opacity: 0;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    text-shadow: var(--glow-cyan);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    margin-top: 40px;
+    animation: fadeSlideDown 0.8s 1s ease forwards;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+    border: none;
+    color: var(--bg-deep);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    transition: all 0.3s;
+    box-shadow: var(--glow-blue);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,102,255,0.6), 0 0 60px rgba(0,245,255,0.2);
+  }
+
+  .btn-outline {
+    padding: 14px 32px;
+    background: transparent;
+    border: 1px solid var(--border-glow);
+    color: var(--accent-cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    transition: all 0.3s;
+  }
+
+  .btn-outline:hover {
+    background: rgba(0,245,255,0.05);
+    border-color: var(--accent-cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    flex: 0 0 380px;
+    position: relative;
+    animation: fadeSlideLeft 1s 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  .profile-frame {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 0 auto;
+  }
+
+  .profile-hexagon {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
+    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    animation: rotateGlow 8s linear infinite;
+  }
+
+  .profile-initials {
+    font-family: 'Orbitron', monospace;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 0 40px rgba(0,245,255,0.6);
+    letter-spacing: -4px;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    animation: spin linear infinite;
+  }
+
+  .orbit-1 {
+    width: 380px; height: 380px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-color: rgba(0,245,255,0.15);
+    animation-duration: 20s;
+  }
+
+  .orbit-2 {
+    width: 440px; height: 440px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-color: rgba(0,102,255,0.1);
+    animation-duration: 30s;
+    animation-direction: reverse;
+  }
+
+  .orbit-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    top: 0; left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .orbit-dot-2 {
+    background: var(--accent-blue);
+    box-shadow: var(--glow-blue);
+    bottom: 0; top: auto;
+  }
+
+  .floating-tags {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    pointer-events: none;
+  }
+
+  .ftag {
+    position: absolute;
+    padding: 6px 12px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glow);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent-cyan);
+    letter-spacing: 1px;
+    backdrop-filter: blur(10px);
+    animation: floatTag 4s ease-in-out infinite;
+    white-space: nowrap;
+  }
+
+  /* Tags posicionadas DENTRO do hero-visual, sem vazar para fora da tela */
+  .ftag:nth-child(1) { top: 5%;   left: 50%; transform: translateX(-50%); animation-delay: 0s; }
+  .ftag:nth-child(2) { top: 38%;  left: 0%;  animation-delay: 1s; }
+  .ftag:nth-child(3) { bottom: 8%; left: 50%; transform: translateX(-50%); animation-delay: 2s; }
+  .ftag:nth-child(4) { top: 62%;  right: 0%; animation-delay: 0.5s; }
+
+  /* SECTION HEADERS */
+  .section-header {
+    text-align: center;
+    margin-bottom: 70px;
+  }
+
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent-cyan);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .section-line {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--accent-cyan), transparent);
+    margin: 20px auto 0;
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* ABOUT / DUAL ROLE */
+  #about {
+    padding: 100px 60px;
+    background: linear-gradient(180deg, transparent, rgba(0,102,255,0.03), transparent);
+  }
+
+  .role-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 60px;
+  }
+
+  .role-card {
+    padding: 50px 40px;
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.08);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .role-card:hover::before { transform: scaleX(1); }
+  .role-card:hover { border-color: rgba(0,245,255,0.2); }
+
+  .role-card-right::before {
+    background: linear-gradient(90deg, var(--accent-violet), var(--accent-gold));
+  }
+
+  .role-icon {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .role-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 8px;
+  }
+
+  .role-card-right .role-title { color: var(--accent-gold); }
+
+  .role-years {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .role-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .role-bg-number {
+    position: absolute;
+    bottom: -20px; right: 20px;
+    font-family: 'Orbitron', monospace;
+    font-size: 8rem;
+    font-weight: 900;
+    color: rgba(0,245,255,0.03);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* EXPERIENCE TIMELINE */
+  #experience {
+    padding: 100px 60px;
+  }
+
+  .timeline {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--accent-cyan), var(--accent-violet), transparent);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .timeline-item {
+    padding-left: 50px;
+    margin-bottom: 60px;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s;
+  }
+
+  .timeline-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -6px; top: 6px;
+    width: 13px; height: 13px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    box-shadow: var(--glow-cyan);
+    border: 2px solid var(--bg-deep);
+  }
+
+  .timeline-period {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .timeline-role {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .timeline-company {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .timeline-content {
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.06);
+    border-left: 2px solid var(--accent-cyan);
+    padding: 24px;
+  }
+
+  .timeline-activities {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .timeline-activities li {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .timeline-activities li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent-cyan);
+    font-size: 0.7rem;
+    top: 3px;
+  }
+
+  /* SKILLS */
+  #skills {
+    padding: 100px 60px;
+    background: linear-gradient(180deg, transparent, rgba(124,58,237,0.04), transparent);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .skill-category {
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.06);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+
+  .skill-category:hover {
+    border-color: rgba(0,245,255,0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), var(--glow-blue);
+  }
+
+  .skill-cat-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .skill-cat-icon { font-size: 1.2rem; }
+
+  .skill-bar-item {
+    margin-bottom: 16px;
+  }
+
+  .skill-bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .skill-bar-track {
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .skill-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .skill-tag {
+    padding: 4px 10px;
+    border: 1px solid rgba(0,245,255,0.15);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    transition: all 0.3s;
+  }
+
+  .skill-tag:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0,245,255,0.05);
+  }
+
+  /* CERTIFICATIONS */
+  #certs {
+    padding: 100px 60px;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .cert-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.08);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+
+  .cert-card:hover {
+    border-color: rgba(245,158,11,0.4);
+    box-shadow: var(--glow-gold);
+    transform: scale(1.02);
+  }
+
+  .cert-badge {
+    width: 50px; height: 50px;
+    background: linear-gradient(135deg, var(--accent-gold), #f97316);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    box-shadow: var(--glow-gold);
+  }
+
+  .cert-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .cert-issuer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent-gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* EDUCATION */
+  #education {
+    padding: 80px 60px;
+    background: linear-gradient(180deg, transparent, rgba(0,102,255,0.03), transparent);
+  }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .edu-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.06);
+    padding: 32px;
+    border-left: 2px solid var(--accent-blue);
+    transition: all 0.4s;
+  }
+
+  .edu-card:hover {
+    border-left-color: var(--accent-cyan);
+    box-shadow: -4px 0 20px rgba(0,245,255,0.1);
+    transform: translateX(4px);
+  }
+
+  .edu-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+
+  .edu-degree {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .edu-institution {
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .edu-period {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .edu-status {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    background: rgba(0,245,255,0.1);
+    border: 1px solid rgba(0,245,255,0.2);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* TOOLS */
+  #tools {
+    padding: 80px 60px;
+  }
+
+  .tools-marquee {
+    overflow: hidden;
+    padding: 20px 0;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+
+  .tools-track {
+    display: flex;
+    gap: 16px;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+
+  .tool-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.1);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: all 0.3s;
+  }
+
+  .tool-pill:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0,245,255,0.05);
+  }
+
+  .tool-icon { font-size: 1rem; }
+
+  /* CONTACT */
+  #contact {
+    padding: 100px 60px;
+    text-align: center;
+  }
+
+  .contact-card {
+    max-width: 700px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid rgba(0,245,255,0.1);
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-blue), transparent);
+    box-shadow: var(--glow-cyan);
+  }
+
+  .contact-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .contact-subtitle {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .contact-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: 1px solid rgba(0,245,255,0.2);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+
+  .contact-link:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0,245,255,0.05);
+    box-shadow: var(--glow-cyan);
+    transform: translateY(-2px);
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 2;
+    padding: 30px 60px;
+    border-top: 1px solid rgba(0,245,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .footer-brand {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: var(--accent-cyan);
+    letter-spacing: 3px;
+    text-shadow: var(--glow-cyan);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeSlideLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  @keyframes spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes rotateGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(0,102,255,0.5)); }
+    50% { filter: drop-shadow(0 0 40px rgba(0,245,255,0.7)); }
+  }
+
+  @keyframes floatTag {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes scanline {
+    0% { top: -5%; }
+    100% { top: 105%; }
+  }
+
+  /* Scanline effect on cards */
+  .role-card::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 100px;
+    background: linear-gradient(180deg, transparent, rgba(0,245,255,0.015), transparent);
+    animation: scanline 4s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    nav { padding: 20px 30px; }
+    #hero { padding: 120px 30px 80px; flex-direction: column; gap: 40px; }
+    .hero-visual { flex: 0 0 280px; }
+    #about, #experience, #skills, #certs, #education, #tools, #contact { padding: 80px 30px; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 30px; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .role-cards { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .cert-grid { grid-template-columns: 1fr; }
+    .edu-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    .hero-cta { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<canvas id="starfield"></canvas>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">LLR</div>
+  <ul class="nav-links">
+    <li><a href="#about">Sobre</a></li>
+    <li><a href="#experience">Experiência</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#certs">Certificações</a></li>
+    <li><a href="#education">Formação</a></li>
+    <li><a href="#contact">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Disponível para projetos
+    </div>
+    <h1 class="hero-name">
+      Leandro Lima<br><span>da Rocha</span>
+    </h1>
+    <p class="hero-title">Agile Master · Product Owner · Scrum Master</p>
+    <p class="hero-desc">
+      Especialista em transformação ágil com mais de 6 anos de experiência liderando equipes multifuncionais, otimizando entregas de valor e disseminando cultura ágil em organizações de grande porte.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-number" data-count="6">0</span>
+        <span class="stat-label">Anos de Exp.</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-count="2">0</span>
+        <span class="stat-label">Certificações</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-count="3">0</span>
+        <span class="stat-label">Empresas</span>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#contact" class="btn-primary">Entrar em Contato</a>
+      <a href="#experience" class="btn-outline">Ver Experiência</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="profile-frame">
+      <div class="orbit-ring orbit-1">
+        <div class="orbit-dot"></div>
+        <div class="orbit-dot orbit-dot-2"></div>
+      </div>
+      <div class="orbit-ring orbit-2"></div>
+      <div class="profile-hexagon">
+        <span class="profile-initials">LR</span>
+      </div>
+    </div>
+    <div class="floating-tags">
+      <div class="ftag">⚡ SCRUM</div>
+      <div class="ftag">📊 KANBAN</div>
+      <div class="ftag">🎯 JIRA</div>
+      <div class="ftag">🚀 DEVOPS</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT / DUAL ROLE -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-eyebrow">// identidade profissional</span>
+    <h2 class="section-title">Dupla Especialização</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="role-cards">
+    <div class="role-card">
+      <span class="role-icon">🏆</span>
+      <h3 class="role-title">Agile Master</h3>
+      <p class="role-years">// 6+ anos de experiência</p>
+      <p class="role-desc">
+        Agente de transformação cultural ágil. Especialista em facilitar cerimônias Scrum, remover impedimentos e promover auto-organização dos squads. Expert em métricas data-driven como Lead Time, Throughput e ROI para decisões baseadas em evidências.
+      </p>
+      <div class="role-bg-number">AM</div>
+    </div>
+    <div class="role-card role-card-right">
+      <span class="role-icon">💡</span>
+      <h3 class="role-title">Product Owner</h3>
+      <p class="role-years">// 5+ anos de experiência</p>
+      <p class="role-desc">
+        Especializado em gestão de produtos digitais com foco em valor de negócio. Domínio em definição de roadmaps estratégicos, priorização de backlog orientada por dados e colaboração com stakeholders para entregar produtos de alta qualidade.
+      </p>
+      <div class="role-bg-number">PO</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header">
+    <span class="section-eyebrow">// trajetória profissional</span>
+    <h2 class="section-title">Experiência</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">OUT 2021 — Presente</div>
+      <div class="timeline-role">Agile Master</div>
+      <div class="timeline-company">Group Link One · via Rocha & Rocha Consultoria LTDA</div>
+      <div class="timeline-content">
+        <ul class="timeline-activities">
+          <li>Facilitação de cerimônias ágeis: Daily Standups, Sprint Planning, Reviews e Retrospectives</li>
+          <li>Colaboração com Product Owners para clareza nos requisitos e priorização adequada do backlog</li>
+          <li>Monitoramento de métricas ágeis (Velocity, Burnup/Burndown) para aumentar produtividade</li>
+          <li>Implementação de Kanban para otimização do fluxo de trabalho e redução do ciclo</li>
+          <li>Mentoria em práticas ágeis e promoção de mentalidade Lean na equipe</li>
+          <li>Adoção de práticas DevOps e integração contínua com pipelines CI/CD</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">JUN 2020 — Presente</div>
+      <div class="timeline-role">Product Owner</div>
+      <div class="timeline-company">Rocha & Rocha Consultoria LTDA · Group Link One</div>
+      <div class="timeline-content">
+        <ul class="timeline-activities">
+          <li>Definição e comunicação da visão do produto alinhada aos objetivos estratégicos da empresa</li>
+          <li>Criação e priorização do backlog baseado em feedback de usuários, dados e necessidades de negócio</li>
+          <li>Facilitação de Sprint Planning, Reviews e Retrospectivas com equipes multifuncionais</li>
+          <li>Análise de métricas de desempenho do produto e implementação de melhorias contínuas</li>
+          <li>Gestão de indicadores de escopo, tempo e qualidade com controle de SLA</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">JUN 2018 — SET 2021</div>
+      <div class="timeline-role">Scrum Master</div>
+      <div class="timeline-company">Foursys Consultoria LTDA · Banco Bradesco / Next</div>
+      <div class="timeline-content">
+        <ul class="timeline-activities">
+          <li>Suporte a múltiplas equipes no uso de frameworks ágeis em projetos do Banco Bradesco e Next</li>
+          <li>Garantia dos princípios ágeis com sprints de alta qualidade e entregas incrementais</li>
+          <li>Identificação e remoção de impedimentos coordenando com stakeholders e áreas de suporte</li>
+          <li>Utilização de JIRA, Trello e Confluence para gestão de backlog e documentação ágil</li>
+          <li>Facilitação de sessões de Retrospective para refinamento contínuo dos processos</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">JAN 2017 — MAI 2020</div>
+      <div class="timeline-role">Product Manager</div>
+      <div class="timeline-company">Foursys Consultoria LTDA · Banco Next (Bradesco)</div>
+      <div class="timeline-content">
+        <ul class="timeline-activities">
+          <li>Desenvolvimento de novos produtos desde a concepção até o lançamento</li>
+          <li>Pesquisas de mercado e análise da concorrência para identificar oportunidades de crescimento</li>
+          <li>Desenvolvimento de histórias de usuário e casos de uso detalhados para equipes de desenvolvimento</li>
+          <li>Atuação em equipes de alta performance com BDD, TDD e Delivery Contínuo</li>
+          <li>Monitoramento de KPIs para avaliar sucesso do produto e implementar melhorias</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header">
+    <span class="section-eyebrow">// competências técnicas</span>
+    <h2 class="section-title">Habilidades</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-category">
+      <div class="skill-cat-title">
+        <span class="skill-cat-icon">🔄</span>
+        Frameworks Ágeis
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Scrum</span><span>95%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Kanban</span><span>92%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>SAFe</span><span>80%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="80"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>XP</span><span>75%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="75"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-cat-title">
+        <span class="skill-cat-icon">🛠</span>
+        Ferramentas
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>JIRA</span><span>95%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Confluence</span><span>90%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Trello</span><span>88%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Azure DevOps</span><span>75%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="75"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-cat-title">
+        <span class="skill-cat-icon">📊</span>
+        Métricas Ágeis
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Lead Time</span><span>90%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Throughput</span><span>88%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Velocity</span><span>92%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-label"><span>Burndown Chart</span><span>95%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-cat-title">
+        <span class="skill-cat-icon">🎯</span>
+        Product Management
+      </div>
+      <div class="skill-tags">
+        <span class="skill-tag">Roadmap</span>
+        <span class="skill-tag">Backlog Refinement</span>
+        <span class="skill-tag">User Stories</span>
+        <span class="skill-tag">OKRs / KPIs</span>
+        <span class="skill-tag">Priorização</span>
+        <span class="skill-tag">UX/UI</span>
+        <span class="skill-tag">Stakeholders</span>
+        <span class="skill-tag">Discovery</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-cat-title">
+        <span class="skill-cat-icon">⚙️</span>
+        DevOps & Qualidade
+      </div>
+      <div class="skill-tags">
+        <span class="skill-tag">CI/CD</span>
+        <span class="skill-tag">Jenkins</span>
+        <span class="skill-tag">Docker</span>
+        <span class="skill-tag">Kubernetes</span>
+        <span class="skill-tag">TDD</span>
+        <span class="skill-tag">BDD</span>
+        <span class="skill-tag">GitHub Actions</span>
+        <span class="skill-tag">Testes Automáticos</span>
+      </div>
+    </div>
+
+    <div class="skill-category">
+      <div class="skill-cat-title">
+        <span class="skill-cat-icon">🧠</span>
+        Facilitação & Liderança
+      </div>
+      <div class="skill-tags">
+        <span class="skill-tag">Design Thinking</span>
+        <span class="skill-tag">Design Sprint</span>
+        <span class="skill-tag">Lean Inception</span>
+        <span class="skill-tag">Coaching</span>
+        <span class="skill-tag">Conflict Resolution</span>
+        <span class="skill-tag">Workshops</span>
+        <span class="skill-tag">Mentoring</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="section-header">
+    <span class="section-eyebrow">// validações oficiais</span>
+    <h2 class="section-title">Certificações</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="cert-grid">
+    <div class="cert-card">
+      <div class="cert-badge">🏅</div>
+      <div class="cert-name">Professional Scrum Master (PSM)</div>
+      <div class="cert-issuer">Scrum.org</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge">🏅</div>
+      <div class="cert-name">Professional Scrum Product Owner (PSPO)</div>
+      <div class="cert-issuer">Scrum.org</div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header">
+    <span class="section-eyebrow">// formação acadêmica</span>
+    <h2 class="section-title">Educação</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="edu-grid">
+    <div class="edu-card">
+      <span class="edu-icon">🎓</span>
+      <div class="edu-degree">MBA em Arquitetura de Software, Ciência de Dados e Cibersecurity</div>
+      <div class="edu-institution">PUC-Campinas – Pontifícia Universidade Católica</div>
+      <div class="edu-period">Jan/2026 → Mar/2027</div>
+      <span class="edu-status">⚡ cursando</span>
+    </div>
+    <div class="edu-card">
+      <span class="edu-icon">💻</span>
+      <div class="edu-degree">Tecnologia em Análise e Desenvolvimento de Sistemas</div>
+      <div class="edu-institution">Instituto Presbiteriano Mackenzie</div>
+      <div class="edu-period">Fev/2012 → Jun/2014</div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS MARQUEE -->
+<section id="tools">
+  <div class="section-header">
+    <span class="section-eyebrow">// stack de trabalho</span>
+    <h2 class="section-title">Ferramentas & Tecnologias</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="tools-marquee">
+    <div class="tools-track" id="toolsTrack">
+      <div class="tool-pill"><span class="tool-icon">📋</span> JIRA Software</div>
+      <div class="tool-pill"><span class="tool-icon">📝</span> Confluence</div>
+      <div class="tool-pill"><span class="tool-icon">✅</span> Trello</div>
+      <div class="tool-pill"><span class="tool-icon">☁️</span> Azure DevOps</div>
+      <div class="tool-pill"><span class="tool-icon">🐳</span> Docker</div>
+      <div class="tool-pill"><span class="tool-icon">⚙️</span> Jenkins</div>
+      <div class="tool-pill"><span class="tool-icon">🐙</span> GitHub Actions</div>
+      <div class="tool-pill"><span class="tool-icon">☸️</span> Kubernetes</div>
+      <div class="tool-pill"><span class="tool-icon">📊</span> Google Workspace</div>
+      <div class="tool-pill"><span class="tool-icon">💼</span> MS Office</div>
+      <div class="tool-pill"><span class="tool-icon">🔄</span> Scrum</div>
+      <div class="tool-pill"><span class="tool-icon">📌</span> Kanban</div>
+      <div class="tool-pill"><span class="tool-icon">🚀</span> SAFe</div>
+      <div class="tool-pill"><span class="tool-icon">🧪</span> TDD / BDD</div>
+      <div class="tool-pill"><span class="tool-icon">💡</span> Design Thinking</div>
+      <div class="tool-pill"><span class="tool-icon">⚡</span> Lean Inception</div>
+      <!-- Duplicate for loop -->
+      <div class="tool-pill"><span class="tool-icon">📋</span> JIRA Software</div>
+      <div class="tool-pill"><span class="tool-icon">📝</span> Confluence</div>
+      <div class="tool-pill"><span class="tool-icon">✅</span> Trello</div>
+      <div class="tool-pill"><span class="tool-icon">☁️</span> Azure DevOps</div>
+      <div class="tool-pill"><span class="tool-icon">🐳</span> Docker</div>
+      <div class="tool-pill"><span class="tool-icon">⚙️</span> Jenkins</div>
+      <div class="tool-pill"><span class="tool-icon">🐙</span> GitHub Actions</div>
+      <div class="tool-pill"><span class="tool-icon">☸️</span> Kubernetes</div>
+      <div class="tool-pill"><span class="tool-icon">📊</span> Google Workspace</div>
+      <div class="tool-pill"><span class="tool-icon">💼</span> MS Office</div>
+      <div class="tool-pill"><span class="tool-icon">🔄</span> Scrum</div>
+      <div class="tool-pill"><span class="tool-icon">📌</span> Kanban</div>
+      <div class="tool-pill"><span class="tool-icon">🚀</span> SAFe</div>
+      <div class="tool-pill"><span class="tool-icon">🧪</span> TDD / BDD</div>
+      <div class="tool-pill"><span class="tool-icon">💡</span> Design Thinking</div>
+      <div class="tool-pill"><span class="tool-icon">⚡</span> Lean Inception</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-card">
+    <div class="contact-title">Vamos Colaborar?</div>
+    <p class="contact-subtitle">
+      Disponível para projetos de transformação ágil, consultoria em metodologias Scrum/Kanban, gestão de produto e coaching de equipes.
+    </p>
+    <div class="contact-links">
+      <a href="tel:+5511921066611" class="contact-link">
+        📱 (11) 9.2106-6611
+      </a>
+      <a href="mailto:lrocha1983@gmail.com" class="contact-link">
+        ✉️ lrocha1983@gmail.com
+      </a>
+      <a href="https://www.linkedin.com/in/leandrorocha1983/" target="_blank" class="contact-link">
+        💼 LinkedIn
+      </a>
+      <a href="https://github.com/Leandrorocha1983" target="_blank" class="contact-link">
+        🐙 GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2026 Leandro Lima da Rocha · Todos os direitos reservados</div>
+  <div class="footer-brand">AGILE MASTER · PO</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    cursorRing.style.left = ringX + 'px';
+    cursorRing.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+      cursorRing.style.transform = 'translate(-50%, -50%) scale(1.5)';
+      cursorRing.style.borderColor = 'rgba(0,245,255,0.8)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      cursorRing.style.transform = 'translate(-50%, -50%) scale(1)';
+      cursorRing.style.borderColor = 'rgba(0,245,255,0.5)';
+    });
+  });
+
+  // Starfield
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5,
+        speed: Math.random() * 0.3 + 0.05,
+        opacity: Math.random() * 0.8 + 0.1
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(100, 200, 255, ${s.opacity})`;
+      ctx.fill();
+      s.y += s.speed;
+      if (s.y > canvas.height) {
+        s.y = 0;
+        s.x = Math.random() * canvas.width;
+      }
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  initStars();
+  drawStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  // Intersection Observer for timeline
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.timeline-item').forEach(item => observer.observe(item));
+
+  // Skill bars animation
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          const width = bar.dataset.width;
+          setTimeout(() => { bar.style.width = width + '%'; }, 200);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.skill-category').forEach(cat => barObserver.observe(cat));
+
+  // Counter animation
+  function animateCounter(el, target) {
+    let current = 0;
+    const increment = target / 60;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = Math.floor(current) + '+';
+    }, 30);
+  }
+
+  const counterObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        animateCounter(el, parseInt(el.dataset.count));
+        counterObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+  // Smooth scroll with offset
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
